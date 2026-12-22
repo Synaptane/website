@@ -1,7 +1,8 @@
 ---
 owner: Hugo Bernard
-verified: 2026-11-10
+verified: 2026-12-21
 review_every: 1y
+verified_sha256: 8c3fad66ada82046356a9e2d72527d07c944aeb025f7857fc9c51e2628d270e6
 ---
 # Restore
 
