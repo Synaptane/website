@@ -49,11 +49,12 @@ Options of `build.sh`: `--admin-url` (a PostgreSQL role allowed to create databa
    temporary data folder; `SYNAPTANE_ALLOW_LOCAL_REPOS=true`; `synaptane init`, `db upgrade`.
    The demo Git repository is seeded here with the data set (`examples/acme-wiki`, through the
    application's own `demo.dataset_files`), dated two weeks back, then **a little fictional
-   life** (`life.py`): five commits by the people of the data set (a guest VLAN, recovery
-   targets in the restore procedure, GitLab backups, VPN troubleshooting, and a page
-   verification), dated relative to the build day. `synaptane demo` then creates the `demo`
+   life** (`life.py`): six commits by the people of the data set (a guest VLAN, recovery
+   targets in the restore procedure, GitLab backups, VPN troubleshooting, and the verification
+   of the two verified pages they change, with the fingerprint of the text reviewed), dated relative to the build day. `synaptane demo` then creates the `demo`
    account, the `acme` organization and the `acme/it` space, syncs and indexes. A routine
-   (consistency check) is added, to be seen, never run.
+   (consistency check) is added, to be seen, never run, and two questions to the team
+   (`life.QUESTIONS`), one of them answered by a page.
 2. **Last night's tidy-up, replayed without AI** (`tidy_replay.py`, in the instance's
    environment). The organization gets an AI setting (Anthropic, the provider's default model)
    with a placeholder key, then the application's own scheduled run goes over the six notes of
@@ -79,10 +80,10 @@ Options of `build.sh`: `--admin-url` (a PostgreSQL role allowed to create databa
    they touch, raw files (the
    PDF, image, HTML and Office files of `infra/documents/`, its `archive/`, and `team/documents/`), inbox and
    notes, the tidy-up log and the pages changed by the run, activity (and its filters), health (and its periods),
-   routines (list and log), purpose, the prepared searches (`QUERIES`: the last four, `kestrel`,
+   routines (list and log), the questions to the team, purpose, the prepared searches (`QUERIES`: the last four, `kestrel`,
    `mttr`, `docking` and `netware`, find the scan by OCR, the slides, the spreadsheet and the old
    `.xls` inventory), "View source" of
-   the HTML file, and "AI assistants" (the demo account has no token). Tree folders and "See also" panels, loaded by the page script,
+   the HTML file, the PDFs at the page a search result cites, and "AI assistants" (the demo account has no token). Tree folders and "See also" panels, loaded by the page script,
    are frozen as HTML fragments (`-/tree/`, `-/related/`: no head, hence no `noindex`; the
    site's `public/robots.txt` keeps them out of crawling).
 4. **Rewrite** (`Rewriter`): internal links point to the frozen files
@@ -139,7 +140,7 @@ an error.
 | `build.sh` | entry point: the application's environment, then `build_demo.py` |
 | `build_demo.py` | crawl rules, URL mapping, rewriting, output, manifest |
 | `instance.py` | throwaway instance: database, data folder, seed, `serve`, sign-in, cleanup |
-| `life.py` | the fictional commits, the model's side of the tidy-up run, the notes dropped since |
+| `life.py` | the fictional commits, the model's side of the tidy-up run, the questions to the team, the notes dropped since |
 | `tidy_replay.py` | the tidy-up run replayed through the application's code, without AI |
 | `demo.js`, `demo.css` | copied to `/demo/app/static/`: banner, frozen forms, search, theme |
 | `check_demo.py` | checks of the output (no dependency) |

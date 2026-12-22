@@ -42,6 +42,7 @@ PAGES = [
     "/demo/app/o/acme/it/p/procedures/restore.md/",
     "/demo/app/o/acme/it/history/procedures/restore.md/",
     "/demo/app/o/acme/it/inbox/",
+    "/demo/app/o/acme/it/questions/",
     "/demo/app/o/acme/it/health/",
     "/demo/app/o/acme/it/activity/",
     "/demo/app/o/acme/it/tidy/",
@@ -54,6 +55,7 @@ PAGES = [
     "/fr/demo/app/",
     "/fr/demo/app/o/acme/it/p/infra/backups.md/",
     "/fr/demo/app/o/acme/it/inbox/",
+    "/fr/demo/app/o/acme/it/questions/",
     "/fr/demo/app/o/acme/it/tidy/",
     "/fr/demo/app/o/acme/it/activity/",
     "/fr/demo/app/search/backup/",
@@ -108,7 +110,8 @@ def scan_and_text(tab: Page) -> None:
       document.querySelector('.doc-frame').style.height = '300px';
     }""")
     tab.wait_for_timeout(1500)  # the PDF viewer renders after the load
-    tab.mouse.click(321, 89)
+    frame = tab.locator(".doc-frame").bounding_box()
+    tab.mouse.click(frame["x"] + 32, frame["y"] + 28)
     tab.mouse.click(1439, 899)  # the focus leaves the viewer
 
 
@@ -118,7 +121,7 @@ GALLERY = [
     ("wiki", SPACE + "/p/infra/backups.md/", (1440, 900), None, None, (390, 520)),
     ("demo", SPACE + "/p/procedures/restore.md/", (1200, 750), None, None, (390, 520)),
     ("search", "/demo/app/search/backup/", (1440, 900), None, (330, 84, 600), None),
-    ("ocr", DOCS + "2026-09-delivery-note.pdf/", (1440, 900), scan_and_text, (300, 60, 600), None),
+    ("ocr", DOCS + "2026-09-delivery-note.pdf/", (1440, 900), scan_and_text, (300, 139, 600), None),
     ("health", SPACE + "/health/", (1440, 900), None, (330, 240, 600), None),
 ]
 GALLERY_SIZE = (2000, 1250)  # the whole window, 16:10
@@ -287,7 +290,7 @@ def main() -> int:
             tab.screenshot(path=str(args.shots / f"{name}.png"))
             shot.close()
         if args.gallery:
-            gallery(browser, origin)
+            gallery(p, browser, origin)
         browser.close()
     server.shutdown()
 
@@ -306,7 +309,19 @@ def main() -> int:
     return 1 if problems else 0
 
 
-def gallery(browser, origin: str) -> None:
+def native_tab(browser, width: int, height: int) -> Page:
+    """A tab of a browser launched at scale 2, its page area set to the given size."""
+    tab = browser.new_context(no_viewport=True).new_page()
+    cdp = tab.context.new_cdp_session(tab)
+    window = cdp.send("Browser.getWindowForTarget")["windowId"]
+    inner = tab.evaluate("[innerWidth, innerHeight]")
+    bounds = {"width": 2 * width - inner[0], "height": 2 * height - inner[1]}
+    cdp.send("Browser.setWindowBounds", {"windowId": window, "bounds": bounds})
+    tab.wait_for_function("([w, h]) => innerWidth === w && innerHeight === h", arg=[width, height])
+    return tab
+
+
+def gallery(playwright, browser, origin: str) -> None:
     """The site's screenshots, in src/assets/app/ (optimized by Astro), for each language and
     theme: `<name>-<lang>-<theme>.png`, the window at scale 2 reduced to 2000×1250 (the hero,
     the viewer); `…-crop.png`, its useful part at scale 2, at most 1600 pixels wide (the
@@ -330,16 +345,26 @@ def gallery(browser, origin: str) -> None:
         print(f"gallery: {target.name}, {target.stat().st_size // 1024} KiB")
 
     def take(url: str, window: tuple[int, int], theme: str, prepare, raw: Path) -> None:
-        shot = browser.new_context(viewport={"width": window[0], "height": window[1]},
-                                   color_scheme=theme, device_scale_factor=2)
-        tab = shot.new_page()
+        native = None
+        if prepare is scan_and_text:
+            # Chromium 161 draws its PDF viewer at half size under an emulated scale: this
+            # window has the real one.
+            native = playwright.chromium.launch(channel="chromium", args=[
+                "--force-device-scale-factor=2", f"--window-size={window[0]},{window[1]}"])
+            tab = native_tab(native, *window)
+            tab.emulate_media(color_scheme=theme)
+        else:
+            tab = browser.new_context(viewport={"width": window[0], "height": window[1]},
+                                      color_scheme=theme, device_scale_factor=2).new_page()
         tab.goto(origin + url, wait_until="networkidle")
         tab.evaluate(WITHOUT_DEMO)
         if prepare:
             prepare(tab)
         tab.wait_for_timeout(2000)  # the PDF viewer renders after the load
         tab.screenshot(path=str(raw))
-        shot.close()
+        tab.context.close()
+        if native:
+            native.close()
 
     assets = SITE / "src" / "assets" / "app"
     assets.mkdir(parents=True, exist_ok=True)
