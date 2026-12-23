@@ -2,7 +2,8 @@
 last night's tidy-up run, and two notes dropped since.
 
 The demo data set is imported in one commit ("Acme IT wiki: demo data"). These commits give the
-history, diff and activity pages something to show, and re-verify one page, as a team would.
+history, diff and activity pages something to show, and re-verify the two verified pages they
+change, as a team would.
 Dates are relative to the build day. Each edit is skipped (with a warning) when the page no
 longer has the expected text, so a change of the data set never breaks the build.
 
@@ -72,17 +73,19 @@ def _append(addition: str) -> Edit:
 
 
 def _verified_on(day: date) -> Edit:
+    """The page is marked as verified that day. Since Synaptane 1.19, a verification covers the
+    exact text reviewed: its fingerprint goes with the date (the application's own functions),
+    otherwise the page would show "Modified since verification"."""
+
     def edit(text: str) -> str | None:
-        lines = text.split("\n")
-        if not lines or lines[0] != "---":
+        from synaptane.services import freshness
+
+        if not freshness.read_meta(text).raw.get("verified"):
             return None
-        for i, line in enumerate(lines[1:], start=1):
-            if line == "---":
-                return None
-            if line.startswith("verified:"):
-                lines[i] = f"verified: {day.isoformat()}"
-                return "\n".join(lines)
-        return None
+        return freshness.update_front_matter(
+            text,
+            {"verified": day.isoformat(), freshness.DIGEST: freshness.fingerprint(text)},
+        )
 
     return edit
 
@@ -157,6 +160,11 @@ def changes(today: date) -> list[tuple[date, Change]]:
                 "- **GitLab:** built-in backup every night at 3 a.m., copied off-site with the "
                 "databases.\n",
             ),
+        ),
+        Change(
+            4, "10:20", "Hugo Bernard", "hugo.bernard@acme.example", "infra/backups.md",
+            "Page verified: infra/backups.md",
+            _verified_on(today - timedelta(days=4)),
         ),
         Change(
             3, "14:22", "Inès Petit", "ines.petit@acme.example", "tools/vpn.md",
@@ -355,6 +363,15 @@ def tidy_start(now: datetime) -> datetime:
     if start > local - timedelta(hours=1):
         start -= timedelta(days=1)
     return start
+
+
+# ---- Questions to the team ---------------------------------------------------------------------
+# Asked and answered by the demo account through the application's own forms (build_demo.py):
+# the question, and the page that answers it (None: still open).
+QUESTIONS: list[tuple[str, str | None]] = [
+    ("Who is called when a restore fails at night?", "team/on-call.md"),
+    ("How long do we keep the logs of the Kubernetes cluster?", None),
+]
 
 
 # ---- Notes dropped since the run ---------------------------------------------------------------

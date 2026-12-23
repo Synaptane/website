@@ -66,7 +66,7 @@ const features: Feature[] = [
   {
     icon: 'shield',
     title: 'Verified pages, with an owner',
-    text: 'Page owners, verification dates and a health tab for broken links and pages to review. Probable secrets are refused before any commit.',
+    text: 'A verification covers the text that was reviewed: change the page and it loses its green badge. A health tab lists pages to review and broken links. Probable secrets are refused before any commit.',
     href: '/docs/guide/wiki/#verify-a-page',
     linkLabel: 'Verified pages',
   },
@@ -223,7 +223,11 @@ const rows: Row[] = [
         Pages are Markdown, with a preview as you type, Mermaid diagrams and Obsidian syntax
         (callouts, embedded images). Drop a PDF, a scan or a slide deck next to them: Synaptane shows it in the page, reads
         its text (OCR included) and makes it searchable, by words or by meaning, for you and your
-        assistants.
+        assistants. A result found in a PDF opens at the page it cites.
+      </p>
+      <p>
+        The answer is not in the wiki? Ask the team: the question stays open until a contributor links
+        a page to it, or declines it and says why.
       </p>
       <p>
         Add files from the web interface (25 MB each, or a zip), as attachments to a note from an
@@ -232,6 +236,7 @@ const rows: Row[] = [
       <p class="home-files-links">
         <a href="/docs/guide/wiki/#files-other-than-markdown">Files other than Markdown<span aria-hidden="true"> →</span></a>
         <a href="/docs/guide/wiki/#search">Search<span aria-hidden="true"> →</span></a>
+        <a href="/docs/guide/questions/">Ask the team<span aria-hidden="true"> →</span></a>
         <a href="/demo/app/o/acme/it/p/infra/documents/">See them in the demo<span aria-hidden="true"> →</span></a>
       </p>
     </FileFormats>
@@ -390,8 +395,9 @@ const rows: Row[] = [
             provider: Anthropic, OpenAI, Mistral, Ollama or any OpenAI-compatible API, or a
             <a href="/docs/admin/ai/#use-a-claude-or-chatgpt-subscription">Claude or ChatGPT subscription</a>
             through their official CLIs (check your provider’s terms). With a pay-per-use key, a monthly
-            budget per organization caps the spending (the form suggests €20); once it is reached, runs
-            stop until the next month.
+            budget per organization caps the spending (the form suggests €20), semantic search included
+            once the price of its model is known; when it is reached, runs stop until the next month and
+            word search goes on.
           </p>
           <a href="/docs/admin/ai/#cost-and-budget">Cost and budget<span aria-hidden="true"> →</span></a>
         </div>

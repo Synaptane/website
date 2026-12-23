@@ -261,9 +261,10 @@ function convert(text, { page, lang, slug, order, warnings, file, anchors }) {
     }
   }
 
-  // Cross-language line ("English | [Français](x.fr.md)"): Starlight has its language picker.
+  // Cross-language line ("English | [Français](x.fr.md)", or the link alone): Starlight has its
+  // language picker.
   const first = lines.findIndex((l) => l.trim() !== '');
-  if (first >= 0 && /^\s*\[?English\]?(\([^)]*\))?\s*\|\s*\[?Français\]?(\([^)]*\))?\s*$/.test(lines[first])) {
+  if (first >= 0 && /^\s*(\[?English\]?(\([^)]*\))?\s*\|\s*\[?Français\]?(\([^)]*\))?|\[(English|Français)\]\([^)]*\))\s*$/.test(lines[first])) {
     lines.splice(first, 1);
   }
 

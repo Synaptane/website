@@ -53,6 +53,7 @@ SEEDS = [
     f"/o/{ORG}",
     SPACE_BASE,
     f"{SPACE_BASE}/inbox",
+    f"{SPACE_BASE}/questions",
     f"{SPACE_BASE}/tidy",
     f"{SPACE_BASE}/activity",
     f"{SPACE_BASE}/health",
@@ -211,6 +212,9 @@ class Rules:
             # "View source" of an HTML file (shown rendered by default).
             if q == {"source": "1"} and path.lower().endswith(HTML_FILES):
                 return Ref("page", path, (("source", "1"),))
+            # A PDF opened at the page a search result cites (Synaptane 1.19+).
+            if set(q) == {"pdf_page"} and q["pdf_page"].isdigit() and path.lower().endswith(".pdf"):
+                return Ref("page", path, (("pdf_page", q["pdf_page"]),))
             return None
         if rest.startswith("history/"):
             return Ref("page", path)
@@ -224,6 +228,9 @@ class Rules:
             return Ref("page", path) if not q else None
         if re.fullmatch(r"inbox/[^/]+/files/.+", rest):
             return Ref("file", path)
+        if rest == "questions":
+            # `?item=…` (links of the home page) shows one question: here, its place in the list.
+            return Ref("page", path) if set(q) <= {"item"} else None
         if rest in ("tidy", "-/routines", "-/vocation"):
             return Ref("page", path) if not q else None
         if RUN_PAGES.fullmatch(path):  # pages changed by the replayed tidy-up run
@@ -727,6 +734,7 @@ def main() -> int:
         instance.serve()
         client = instance.client()
         enable_routine(client)
+        ask_questions(client)
         rules = Rules(instance.life_shas, instance.life_paths)
         crawls: dict[str, Crawl] = {}
         for lang in LANGS:
@@ -846,6 +854,33 @@ def enable_routine(client) -> None:
     response = client.post(form["action"], data={"csrf": csrf}, headers={"Origin": str(client.base_url).rstrip("/")})
     if response.status_code not in (200, 303):
         log(f"warning: routine not enabled ({response.status_code})")
+
+
+def ask_questions(client) -> None:
+    """The questions of life.QUESTIONS, asked then answered through the application's forms."""
+    url = f"{SPACE_BASE}/questions"
+    origin = {"Origin": str(client.base_url).rstrip("/")}
+
+    def board() -> BeautifulSoup:
+        return BeautifulSoup(client.get(url).text, "html.parser")
+
+    def post(target: str, **data: str) -> None:
+        response = client.post(target, data=data, headers=origin)
+        if response.status_code != 303:
+            raise RuntimeError(f"question not recorded ({response.status_code})")
+
+    csrf = board().find("input", attrs={"name": "csrf"})["value"]
+    for question, answer in life.QUESTIONS:
+        post("/questions", csrf=csrf, destination=f"{ORG}/{SPACE}", question=question)
+        article = next((a for a in board().find_all("article") if a.h2.get_text() == question), None)
+        if article is None:
+            raise RuntimeError(f"question missing from the Questions tab: {question}")
+        if answer:
+            post(f"{url}/{article['id'].removeprefix('q-')}", csrf=csrf, action="answer", path=answer)
+    states = [a["data-state"] for a in board().find_all("article")]
+    if sorted(states) != sorted("answered" if answer else "open" for _, answer in life.QUESTIONS):
+        raise RuntimeError(f"unexpected questions: {states}")
+    log(f"{len(states)} questions to the team")
 
 
 if __name__ == "__main__":

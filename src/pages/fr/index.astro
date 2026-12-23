@@ -66,7 +66,7 @@ const features: Feature[] = [
   {
     icon: 'shield',
     title: 'Des pages vérifiées, avec un propriétaire',
-    text: 'Propriétaires, dates de vérification et un onglet Santé pour les liens cassés et les pages à revoir. Les secrets probables sont refusés avant tout commit.',
+    text: 'Une vérification porte sur le texte relu : modifiée ensuite, la page perd son badge vert. Un onglet Santé liste les pages à revoir et les liens cassés. Les secrets probables sont refusés avant tout commit.',
     href: '/fr/docs/guide/wiki/#vérifier-une-page',
     linkLabel: 'Pages vérifiées',
   },
@@ -223,7 +223,11 @@ const rows: Row[] = [
         Les pages sont en Markdown, avec un aperçu pendant la saisie, des diagrammes Mermaid et la
         syntaxe d’Obsidian (encadrés, images intégrées). Déposez à côté un PDF, un scan ou une présentation : Synaptane l’affiche dans la
         page, en lit le texte (OCR compris) et le rend retrouvable, par mots ou par le sens, pour vous
-        comme pour vos assistants.
+        comme pour vos assistants. Un résultat trouvé dans un PDF s’ouvre à la page citée.
+      </p>
+      <p>
+        La réponse n’est pas dans le wiki ? Posez la question à l’équipe : elle reste ouverte jusqu’à
+        ce qu’un contributeur y associe une page, ou la décline en disant pourquoi.
       </p>
       <p>
         Ajoutez des fichiers depuis l’interface web (25 Mo chacun, ou un zip), en pièce jointe d’une
@@ -232,6 +236,7 @@ const rows: Row[] = [
       <p class="home-files-links">
         <a href="/fr/docs/guide/wiki/#fichiers-autres-que-markdown">Fichiers autres que Markdown<span aria-hidden="true"> →</span></a>
         <a href="/fr/docs/guide/wiki/#chercher">Chercher<span aria-hidden="true"> →</span></a>
+        <a href="/fr/docs/guide/questions/">Demander à l’équipe<span aria-hidden="true"> →</span></a>
         <a href="/fr/demo/app/o/acme/it/p/infra/documents/">Les voir dans la démo<span aria-hidden="true"> →</span></a>
       </p>
     </FileFormats>
@@ -392,7 +397,8 @@ const rows: Row[] = [
             un <a href="/fr/docs/admin/ai/#utiliser-un-abonnement-claude-ou-chatgpt">abonnement Claude ou ChatGPT</a>
             par leurs CLI officiels (vérifiez les conditions de votre fournisseur). Avec une clé facturée
             à l’usage, un budget mensuel par organisation plafonne la dépense (le formulaire propose
-            20 €) ; une fois atteint, les passages s’arrêtent jusqu’au mois suivant.
+            20 €), recherche sémantique comprise dès que le tarif de son modèle est connu ; une fois
+            atteint, les passages s’arrêtent jusqu’au mois suivant et la recherche par mots continue.
           </p>
           <a href="/fr/docs/admin/ai/#coût-et-budget">Coût et budget<span aria-hidden="true"> →</span></a>
         </div>
