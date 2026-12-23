@@ -11,6 +11,9 @@ export default defineConfig({
   // Every page URL ends with a slash (/about/, /docs/concepts/): the same rule for the site
   // pages, the docs and the links checked by scripts/check-links.mjs.
   trailingSlash: 'always',
+  // The components and their styles rely on zero-specificity scoping, which also reaches the
+  // classes passed to child components. Starlight forced it before 0.43.
+  scopedStyleStrategy: 'where',
   // No prefetch script: the site pages ship no JavaScript besides two small inline scripts.
   prefetch: false,
   // The languages are declared once, in Starlight (`locales` below): Starlight derives Astro's
