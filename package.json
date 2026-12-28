@@ -21,8 +21,8 @@
     "build-demo": "scripts/build-demo/build.sh"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.3",
-    "astro": "^7.5.2"
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
